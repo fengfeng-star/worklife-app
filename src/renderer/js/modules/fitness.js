@@ -4,14 +4,15 @@
   const D = global.Domain;
   const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
 
-  function openPlanForm(existing) {
+  function openPlanForm(existing, defaultDay) {
     const p = existing || {};
+    const selectedDay = D.resolvePlanDay(existing, defaultDay, new Date());
     const mask = document.createElement('div');
     mask.className = 'modal-mask';
     mask.innerHTML = `<div class="modal">
       <h2>${existing ? '编辑训练安排' : '设置训练安排'}</h2>
       <div class="field"><label>星期</label><select class="select" id="p-day">
-        ${WEEK.map((w, i) => `<option value="${i + 1}" ${Number(p.day) === i + 1 ? 'selected' : ''}>周${w}</option>`).join('')}
+        ${WEEK.map((w, i) => `<option value="${i + 1}" ${selectedDay === i + 1 ? 'selected' : ''}>周${w}</option>`).join('')}
       </select></div>
       <div class="field"><label>训练内容</label><input class="input" id="p-content" value="${global.Utils.escapeHtml(p.content || '')}" placeholder="上肢 / 下肢 / 有氧"></div>
       <div class="modal-actions">
@@ -146,8 +147,9 @@
       const dow = i + 1;
       const p = plan.find(x => Number(x.day) === dow);
       const done = dates[dow - 1] && doneDates.includes(dates[dow - 1]);
-      return `<div class="week-cell ${p ? 'filled' : ''} ${done ? 'filled' : ''}" data-plan-day="${dow}">
+      return `<div class="week-cell ${p ? 'filled' : ''} ${done ? 'filled' : ''} ${dow === todayDow ? 'today' : ''}" data-plan-day="${dow}">
         <div>周${w}</div>
+        <div class="small muted">${D.monthDay(dates[dow - 1])}</div>
         <div class="small" style="margin-top:4px">${p ? global.Utils.escapeHtml(p.content) : '休息'}</div>
         <div class="small" style="margin-top:4px">${done ? '已打卡' : ''}</div>
       </div>`;
@@ -192,7 +194,7 @@
       cell.addEventListener('click', () => {
         const dow = Number(cell.dataset.planDay);
         const existing = plan.find(p => Number(p.day) === dow);
-        openPlanForm(existing);
+        openPlanForm(existing, dow);
       });
     });
     container.querySelectorAll('[data-session-id]').forEach(row => {

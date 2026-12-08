@@ -12,6 +12,21 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
 
+  function monthDay(key) {
+    if (!key) return '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key));
+    if (!m) return '';
+    return `${Number(m[2])}月${Number(m[3])}日`;
+  }
+
+  function resolvePlanDay(existing, defaultDay, todayDate) {
+    if (existing && existing.day) return Number(existing.day);
+    if (defaultDay) return Number(defaultDay);
+    if (!todayDate) return 1;
+    const d = todayDate instanceof Date ? todayDate : new Date(todayDate);
+    return d.getDay() === 0 ? 7 : d.getDay();
+  }
+
   function weekDates(date) {
     const d = date instanceof Date ? new Date(date) : new Date(date);
     const day = d.getDay() === 0 ? 7 : d.getDay();
@@ -86,7 +101,7 @@
   }
 
   return {
-    dateKey, weekDates, tasksForDay, greeting, devDoing, fitnessWeek,
+    dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
     caloriesToday, pendingGames, summaries, repeatOccurrences
   };
 });
