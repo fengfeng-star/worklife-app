@@ -1,0 +1,78 @@
+(function (global) {
+  'use strict';
+
+  const D = global.Domain;
+
+  function priorityTag(p) {
+    if (p === 'high') return '<span class="tag tag-high">高</span>';
+    if (p === 'mid') return '<span class="tag tag-mid">中</span>';
+    return '<span class="tag tag-low">低</span>';
+  }
+
+  function renderTask(task) {
+    const time = task.timeRange ? `<span class="small muted"> · ${global.Utils.escapeHtml(task.timeRange)}</span>` : '';
+    return `<div class="list-item" data-task-id="${task.id}">
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer">
+        <input type="checkbox" data-toggle-task ${task.completed ? 'checked' : ''}>
+        <span class="${task.completed ? 'done' : ''}" style="flex:1">${global.Utils.escapeHtml(task.title)}${time}</span>
+        ${priorityTag(task.priority)}
+      </label>
+    </div>`;
+  }
+
+  function render(container, state) {
+    const day = D.dateKey(new Date());
+    const tasks = D.tasksForDay(state, day);
+    const s = D.summaries(state, day);
+    const notes = state.quickNotes || [];
+    const lastNote = notes.length ? notes[notes.length - 1].text : '还没有备忘';
+
+    container.innerHTML = `
+      <p class="page-sub">${D.greeting(new Date())} · ${day}</p>
+      <div class="row">
+        <div class="card">
+          <h2>今日计划 <button class="btn small" data-goto="today" style="float:right">查看全部</button></h2>
+          <div>${tasks.length ? tasks.map(renderTask).join('') : '<p class="empty">今天还没有安排，去添加一条吧。</p>'}</div>
+        </div>
+        <div class="card">
+          <h2>快速备忘</h2>
+          <input class="input" id="quick-note" placeholder="随手写点什么，回车保存…">
+          <p class="small muted" style="margin-top:12px">最近：${global.Utils.escapeHtml(lastNote)}</p>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat" data-goto="dev" style="cursor:pointer"><div class="label">开发工作</div><div class="value">${s.devDoing}</div><div class="small muted">个任务进行中</div></div>
+        <div class="stat" data-goto="fitness" style="cursor:pointer"><div class="label">健身计划</div><div class="value">${s.fitness.done} / ${s.fitness.planned}</div><div class="small muted">本周已完成</div></div>
+        <div class="stat" data-goto="diet" style="cursor:pointer"><div class="label">饮食计划</div><div class="value">${s.calories}</div><div class="small muted">今日摄入千卡</div></div>
+        <div class="stat" data-goto="games" style="cursor:pointer"><div class="label">游戏娱乐</div><div class="value">${s.pendingGames}</div><div class="small muted">条待玩清单</div></div>
+      </div>`;
+
+    container.querySelectorAll('[data-goto]').forEach(el => {
+      el.addEventListener('click', () => global.App.navigate(el.dataset.goto));
+    });
+
+    container.querySelectorAll('[data-toggle-task]').forEach(box => {
+      box.addEventListener('change', async () => {
+        const id = box.closest('[data-task-id]').dataset.taskId;
+        await global.Store.commit(d => {
+          const t = d.todayTasks.find(x => x.id === id);
+          if (t) t.completed = box.checked;
+        });
+      });
+    });
+
+    const input = container.querySelector('#quick-note');
+    input.addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter') return;
+      const text = input.value.trim();
+      if (!text) return;
+      await global.Store.commit(d => {
+        d.quickNotes.push({ id: global.Utils.uid(), text, createdAt: new Date().toISOString() });
+      });
+      input.value = '';
+    });
+  }
+
+  global.Modules = global.Modules || {};
+  global.Modules.dashboard = { render };
+})(window);

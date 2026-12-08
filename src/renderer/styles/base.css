@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --border: #e5e4df;
+  --text: #2c2c2a;
+  --muted: #6f6e69;
+  --accent: #3f6fb5;
+  --accent-soft: #eaf1fb;
+  --danger: #b4453f;
+  --success: #2f7d5b;
+  --success-soft: #e6f4ed;
+  --radius: 10px;
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+button { font: inherit; cursor: pointer; }
+input, textarea, select { font: inherit; }

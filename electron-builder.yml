@@ -1,0 +1,20 @@
+appId: com.local.worklife
+productName: 个人工作台
+directories:
+  output: dist
+files:
+  - src/**/*
+  - package.json
+win:
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 个人工作台
