@@ -54,12 +54,25 @@
     mask.className = 'modal-mask';
     mask.innerHTML = `<div class="modal">
       <h2>${existing ? '编辑训练记录' : '记录一次训练'}</h2>
+      <div class="field"><label>训练类型</label><select class="select" id="s-type">
+        <option value="strength">力量训练</option>
+        <option value="running">跑步</option>
+        <option value="other">其他</option>
+      </select></div>
       <div class="row">
         <div class="field"><label>日期</label><input class="input" type="date" id="s-date" value="${s.date || D.dateKey(new Date())}"></div>
-        <div class="field"><label>训练名称</label><input class="input" id="s-name" value="${global.Utils.escapeHtml(s.name || '')}" placeholder="上肢"></div>
+        <div class="field"><label>训练名称</label><input class="input" id="s-name" value="${global.Utils.escapeHtml(s.name || '')}" placeholder="上肢 / 晨跑"></div>
       </div>
-      <div class="field"><label>动作列表</label><div id="ex-list"></div>
-        <button class="btn small" id="add-ex">+ 添加动作</button>
+      <div id="strength-fields">
+        <div class="field"><label>动作列表</label><div id="ex-list"></div>
+          <button class="btn small" id="add-ex">+ 添加动作</button>
+        </div>
+      </div>
+      <div id="running-fields" style="display:none">
+        <div class="row">
+          <div class="field"><label>距离（公里）</label><input class="input" id="s-distance" type="number" step="0.1" min="0" value="${s.distance || 0}"></div>
+          <div class="field"><label>时长（分钟）</label><input class="input" id="s-duration" type="number" min="0" value="${s.duration || 0}"></div>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn" data-cancel>取消</button>
@@ -67,6 +80,16 @@
       </div>
     </div>`;
     document.body.appendChild(mask);
+
+    const typeSel = mask.querySelector('#s-type');
+    typeSel.value = s.type || 'strength';
+    function syncType() {
+      const isRunning = typeSel.value === 'running';
+      mask.querySelector('#strength-fields').style.display = isRunning ? 'none' : '';
+      mask.querySelector('#running-fields').style.display = isRunning ? '' : 'none';
+    }
+    typeSel.addEventListener('change', syncType);
+    syncType();
 
     const listEl = mask.querySelector('#ex-list');
     function renderExercises() {
@@ -105,10 +128,15 @@
     mask.querySelector('[data-cancel]').addEventListener('click', () => mask.remove());
     mask.querySelector('[data-save]').addEventListener('click', async () => {
       collectExercises();
+      const type = typeSel.value;
+      const isRunning = type === 'running';
       const payload = {
         date: mask.querySelector('#s-date').value,
         name: mask.querySelector('#s-name').value.trim(),
-        exercises: exercises.filter(e => e.name)
+        type,
+        distance: isRunning ? (Number(mask.querySelector('#s-distance').value) || 0) : 0,
+        duration: isRunning ? (Number(mask.querySelector('#s-duration').value) || 0) : 0,
+        exercises: isRunning ? [] : exercises.filter(e => e.name)
       };
       await global.Store.commit(d => {
         if (existing) {
@@ -122,18 +150,7 @@
   }
 
   function trend(state) {
-    const sessions = state.fitness.sessions || [];
-    const byExercise = {};
-    sessions.forEach(s => {
-      (s.exercises || []).forEach(e => {
-        if (!byExercise[e.name]) byExercise[e.name] = [];
-        byExercise[e.name].push({ date: s.date, weight: e.weight || 0, reps: e.reps || 0 });
-      });
-    });
-    Object.keys(byExercise).forEach(k => {
-      byExercise[k].sort((a, b) => a.date.localeCompare(b.date));
-    });
-    return byExercise;
+    return D.fitnessTrends((state && state.fitness && state.fitness.sessions) || []);
   }
 
   function render(container, state) {
@@ -156,16 +173,26 @@
     }).join('');
 
     const trendData = trend(state);
-    const trendHtml = Object.keys(trendData).length
-      ? Object.keys(trendData).map(name => {
-        const points = trendData[name];
-        const max = Math.max(1, ...points.map(p => p.weight));
-        return `<div style="margin-bottom:10px">
-          <div class="small">${global.Utils.escapeHtml(name)} · 最高 ${max}kg</div>
-          <div class="bar-track" style="margin-top:4px"><div class="bar-fill" style="width:${Math.round(points[points.length - 1].weight / max * 100)}%"></div></div>
-        </div>`;
-      }).join('')
-      : '<p class="empty">记录训练后这里显示重量趋势。</p>';
+    const trendParts = [];
+    if (trendData.running.length) {
+      const runMax = Math.max(0.1, ...trendData.running.map(p => p.distance));
+      const runLast = trendData.running[trendData.running.length - 1].distance;
+      trendParts.push(`<div style="margin-bottom:12px">
+        <div class="small">跑步距离 · 最远 ${runMax} 公里</div>
+        <div class="bar-track" style="margin-top:4px"><div class="bar-fill" style="width:${Math.round(runLast / runMax * 100)}%"></div></div>
+      </div>`);
+    }
+    Object.keys(trendData.strength).forEach(name => {
+      const points = trendData.strength[name];
+      const max = Math.max(1, ...points.map(p => p.weight));
+      trendParts.push(`<div style="margin-bottom:10px">
+        <div class="small">${global.Utils.escapeHtml(name)} · 最高 ${max}kg</div>
+        <div class="bar-track" style="margin-top:4px"><div class="bar-fill" style="width:${Math.round(points[points.length - 1].weight / max * 100)}%"></div></div>
+      </div>`);
+    });
+    const trendHtml = trendParts.length
+      ? trendParts.join('')
+      : '<p class="empty">记录训练后这里显示重量与距离趋势。</p>';
 
     container.innerHTML = `
       <div class="toolbar">
@@ -182,7 +209,7 @@
             <div><strong>${global.Utils.escapeHtml(s.name)}</strong> · ${s.date}
               <button class="btn small" data-session-edit style="float:right">编辑</button>
               <button class="btn small btn-danger" data-session-del style="float:right;margin-right:6px">删除</button></div>
-            <div class="small muted">${(s.exercises || []).map(e => `${e.name} ${e.sets}×${e.reps}${e.weight ? '×' + e.weight + 'kg' : ''}`).join(' / ')}</div>
+            <div class="small muted">${global.Utils.escapeHtml(D.sessionSummary(s))}</div>
           </div>`).join('') : '<p class="empty">还没有训练记录。</p>'}
         </div>
         <div class="card"><h2>进步趋势</h2>${trendHtml}</div>

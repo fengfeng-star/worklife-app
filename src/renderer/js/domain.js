@@ -100,8 +100,41 @@
     return result;
   }
 
+  function sessionSummary(session) {
+    if (!session) return '';
+    if (session.type === 'running') {
+      const bits = [];
+      if (session.distance) bits.push(`${session.distance} 公里`);
+      if (session.duration) bits.push(`${session.duration} 分钟`);
+      return bits.join(' · ') || '跑步';
+    }
+    const ex = (session.exercises || [])
+      .map(e => `${e.name} ${e.sets}×${e.reps}${e.weight ? '×' + e.weight + 'kg' : ''}`)
+      .join(' / ');
+    return ex || (session.type === 'other' ? '其他训练' : '');
+  }
+
+  function fitnessTrends(sessions) {
+    const byExercise = {};
+    const running = [];
+    (sessions || []).forEach(s => {
+      if (s.type === 'running') {
+        running.push({ date: s.date, distance: Number(s.distance) || 0 });
+      }
+      (s.exercises || []).forEach(e => {
+        if (!e.name) return;
+        if (!byExercise[e.name]) byExercise[e.name] = [];
+        byExercise[e.name].push({ date: s.date, weight: Number(e.weight) || 0, reps: Number(e.reps) || 0 });
+      });
+    });
+    const byDate = (a, b) => String(a.date).localeCompare(String(b.date));
+    Object.keys(byExercise).forEach(k => byExercise[k].sort(byDate));
+    running.sort(byDate);
+    return { strength: byExercise, running };
+  }
+
   return {
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
-    caloriesToday, pendingGames, summaries, repeatOccurrences
+    caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends
   };
 });
