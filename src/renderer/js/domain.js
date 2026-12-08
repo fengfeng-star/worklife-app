@@ -133,8 +133,25 @@
     return { strength: byExercise, running };
   }
 
+  function sortedNotes(notes) {
+    return (notes || []).slice().sort((a, b) => {
+      const ta = a && a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const tb = b && b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return tb - ta;
+    });
+  }
+
+  function noteTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   return {
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
-    caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends
+    caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends,
+    sortedNotes, noteTime
   };
 });

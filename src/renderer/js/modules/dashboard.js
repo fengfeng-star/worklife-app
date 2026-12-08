@@ -24,8 +24,7 @@
     const day = D.dateKey(new Date());
     const tasks = D.tasksForDay(state, day);
     const s = D.summaries(state, day);
-    const notes = state.quickNotes || [];
-    const lastNote = notes.length ? notes[notes.length - 1].text : '还没有备忘';
+    const notes = D.sortedNotes(state.quickNotes);
 
     container.innerHTML = `
       <p class="page-sub">${D.greeting(new Date())} · ${day}</p>
@@ -35,9 +34,15 @@
           <div>${tasks.length ? tasks.map(renderTask).join('') : '<p class="empty">今天还没有安排，去添加一条吧。</p>'}</div>
         </div>
         <div class="card">
-          <h2>快速备忘</h2>
+          <h2>快速备忘 <span class="small muted">共 ${notes.length} 条</span></h2>
           <input class="input" id="quick-note" placeholder="随手写点什么，回车保存…">
-          <p class="small muted" style="margin-top:12px">最近：${global.Utils.escapeHtml(lastNote)}</p>
+          <div class="note-list">
+            ${notes.length ? notes.map(n => `<div class="note-item" data-note-id="${n.id}">
+              <span class="note-text">${global.Utils.escapeHtml(n.text)}</span>
+              <span class="note-time">${D.noteTime(n.createdAt)}</span>
+              <button class="btn small btn-danger" data-note-del>删</button>
+            </div>`).join('') : '<p class="empty">还没有备忘，随手写一条吧。</p>'}
+          </div>
         </div>
       </div>
       <div class="stat-grid">
@@ -70,6 +75,15 @@
         d.quickNotes.push({ id: global.Utils.uid(), text, createdAt: new Date().toISOString() });
       });
       input.value = '';
+    });
+
+    container.querySelectorAll('[data-note-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.closest('[data-note-id]').dataset.noteId;
+        global.Store.commit(d => {
+          d.quickNotes = (d.quickNotes || []).filter(n => n.id !== id);
+        });
+      });
     });
   }
 

@@ -124,6 +124,15 @@
 /* 列表与工具栏 */
 .list-item { border-bottom: 1px solid var(--border); padding: 11px 0; }
 .list-item:last-child { border-bottom: 0; }
+.note-list { margin-top: 12px; max-height: 240px; overflow-y: auto; }
+.note-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+}
+.note-item:last-child { border-bottom: 0; }
+.note-text { flex: 1; min-width: 0; word-break: break-word; }
+.note-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.note-item .btn { flex: 0 0 auto; }
 .toolbar { display: flex; gap: 9px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
 .field label { font-size: 12px; color: var(--muted); }
