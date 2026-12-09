@@ -77,10 +77,8 @@
 
   function summaries(state, day) {
     return {
-      devDoing: devDoing(state),
       fitness: fitnessWeek(state, day),
-      calories: caloriesToday(state, day),
-      pendingGames: pendingGames(state)
+      calories: caloriesToday(state, day)
     };
   }
 

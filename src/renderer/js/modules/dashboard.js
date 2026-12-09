@@ -50,10 +50,8 @@
         </div>
       </div>
       <div class="stat-grid">
-        <div class="stat" data-goto="dev" style="cursor:pointer"><div class="label">开发工作</div><div class="value">${s.devDoing}</div><div class="small muted">个任务进行中</div></div>
         <div class="stat" data-goto="fitness" style="cursor:pointer"><div class="label">健身计划</div><div class="value">${s.fitness.done} / ${s.fitness.planned}</div><div class="small muted">本周已完成</div></div>
-        <div class="stat" data-goto="diet" style="cursor:pointer"><div class="label">饮食计划</div><div class="value">${s.calories}</div><div class="small muted">今日摄入千卡</div></div>
-        <div class="stat" data-goto="games" style="cursor:pointer"><div class="label">游戏娱乐</div><div class="value">${s.pendingGames}</div><div class="small muted">条待玩清单</div></div>
+        <div class="stat" data-goto="diet" style="cursor:pointer"><div class="label">饮食计划</div><div class="value">${s.calories}</div><div class="small muted">当日摄入千卡</div></div>
       </div>`;
 
     Nav.bind(container, 'dashboard', 'day', () => global.App.renderPage());

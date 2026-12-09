@@ -21,33 +21,29 @@ test('阶段7-验收1：程序不依赖浏览器与登录，main 入口正确', 
   assert.doesNotMatch(main, /login|auth0|oauth/i, '不应包含登录逻辑');
 });
 
-test('阶段7-验收2：七个模块全部注册并实现 render', () => {
-  const ids = ['dashboard', 'today', 'dev', 'fitness', 'diet', 'games', 'settings'];
+test('阶段7-验收2：现有模块全部注册并实现 render', () => {
+  const ids = ['dashboard', 'today', 'fitness', 'diet', 'settings'];
   ids.forEach(id => {
     const source = read(`src/renderer/js/modules/${id}.js`);
     assert.match(source, /global\.Modules\.[a-z]+ = \{ render/, `${id} 应导出 render`);
   });
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/renderer/js/modules/dev.js')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/renderer/js/modules/games.js')), false);
 });
 
-test('阶段7-验收3：各模块形态不同（清单 / 看板 / 周历 / 三餐 / 计时）', () => {
+test('阶段7-验收3：各模块形态不同（清单 / 周历 / 三餐 / 设置）', () => {
   const today = read('src/renderer/js/modules/today.js');
-  const dev = read('src/renderer/js/modules/dev.js');
   const fitness = read('src/renderer/js/modules/fitness.js');
   const diet = read('src/renderer/js/modules/diet.js');
-  const games = read('src/renderer/js/modules/games.js');
   assert.match(today, /list-item/);
-  assert.match(dev, /board-col/);
   assert.match(fitness, /week-grid/);
   assert.match(diet, /今日餐食/);
-  assert.match(games, /开始计时/);
 });
 
 test('阶段7-验收4：首页摘要由各模块数据计算（无独立副本）', () => {
   const source = read('src/renderer/js/domain.js');
-  assert.match(source, /function devDoing/);
   assert.match(source, /function fitnessWeek/);
   assert.match(source, /function caloriesToday/);
-  assert.match(source, /function pendingGames/);
   assert.match(source, /function summaries/);
 });
 
@@ -60,7 +56,7 @@ test('阶段7-验收5：数据落盘为独立 JSON 文件且原子写入', () =>
 });
 
 test('阶段7-验收6：任何改动都经 commit 写盘，无手动保存按钮', () => {
-  const ids = ['dashboard', 'today', 'dev', 'fitness', 'diet', 'games', 'settings'];
+  const ids = ['dashboard', 'today', 'fitness', 'diet', 'settings'];
   ids.forEach(id => {
     const source = read(`src/renderer/js/modules/${id}.js`);
     if (id === 'settings') return;
@@ -84,7 +80,7 @@ test('阶段7-验收8：无联网、无云、无手机端、无分享、无推�
   const allSources = [
     'src/main/index.js', 'src/main/store.js', 'src/main/ipc.js',
     'src/preload/index.js', 'src/renderer/js/app.js',
-    ...['dashboard', 'today', 'dev', 'fitness', 'diet', 'games', 'settings']
+    ...['dashboard', 'today', 'fitness', 'diet', 'settings']
       .map(id => `src/renderer/js/modules/${id}.js`)
   ].map(read).join('\n');
   assert.doesNotMatch(allSources, /\bfetch\(|axios|WebSocket|https?:\/\//, '不应有联网代码');
@@ -101,11 +97,10 @@ test('阶段7-验收9：数据文件路径显示在设置页且可打开所在�
   assert.match(ipc, /openPath/);
 });
 
-test('阶段7-验收10：随机推荐与计时在 Games 模块实现', () => {
-  const source = read('src/renderer/js/modules/games.js');
-  assert.match(source, /pickRandom/);
-  assert.match(source, /minutesBetween/);
-  assert.match(source, /本周合计/);
+test('阶段7-验收10：现有模块形态符合场景（周历/三餐/清单）', () => {
+  assert.match(read('src/renderer/js/modules/fitness.js'), /week-grid/);
+  assert.match(read('src/renderer/js/modules/diet.js'), /今日餐食/);
+  assert.match(read('src/renderer/js/modules/today.js'), /list-item/);
 });
 
 test('阶段7-验收11：每日目标设置与饮食/设置页共用 goals', () => {
@@ -137,7 +132,7 @@ test('阶段7-验收13：exe 打包产物存在且完整（含全部模块）', 
     'src/main/index.js', 'src/main/store.js', 'src/main/ipc.js',
     'src/preload/index.js', 'src/renderer/index.html',
     'src/renderer/js/domain.js', 'src/renderer/js/registry.js',
-    ...['dashboard', 'today', 'dev', 'fitness', 'diet', 'games', 'settings']
+    ...['dashboard', 'today', 'fitness', 'diet', 'settings']
       .map(id => `src/renderer/js/modules/${id}.js`)
   ];
   required.forEach(f => {

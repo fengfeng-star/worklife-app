@@ -9,10 +9,10 @@ const Registry = require('../src/renderer/js/registry');
 
 const HTML_PATH = path.join(__dirname, '..', 'src', 'renderer', 'index.html');
 
-test('阶段2：注册表包含七个模块且顺序正确', () => {
-  assert.equal(Registry.MODULES.length, 7);
+test('阶段2：注册表模块顺序正确（已移除游戏与开发）', () => {
+  assert.equal(Registry.MODULES.length, 5);
   assert.deepEqual(Registry.MODULES.map(m => m.id), [
-    'dashboard', 'today', 'dev', 'fitness', 'diet', 'games', 'settings'
+    'dashboard', 'today', 'fitness', 'diet', 'settings'
   ]);
 });
 
@@ -26,7 +26,8 @@ test('阶段2：isValidModule 正确校验', () => {
   assert.equal(Registry.isValidModule('dashboard'), true);
   assert.equal(Registry.isValidModule('settings'), true);
   assert.equal(Registry.isValidModule('unknown'), false);
-  assert.equal(Registry.findModule('dev').name, '开发工作');
+  assert.equal(Registry.isValidModule('dev'), false, '开发工作已移除');
+  assert.equal(Registry.isValidModule('games'), false, '游戏娱乐已移除');
   assert.equal(Registry.findModule('nope'), null);
 });
 
@@ -37,9 +38,11 @@ test('阶段2：页面按依赖顺序加载全部脚本', () => {
   assert.ok(scripts.includes('js/registry.js'));
   assert.ok(scripts.includes('js/state.js'));
   assert.ok(scripts.includes('js/app.js'));
-  ['dashboard', 'today', 'dev', 'fitness', 'diet', 'games', 'settings'].forEach(id => {
+  ['dashboard', 'today', 'fitness', 'diet', 'settings'].forEach(id => {
     assert.ok(scripts.includes(`js/modules/${id}.js`), `${id} 脚本应被加载`);
   });
+  assert.ok(!scripts.includes('js/modules/dev.js'), 'dev 脚本不应再加载');
+  assert.ok(!scripts.includes('js/modules/games.js'), 'games 脚本不应再加载');
   assert.ok(scripts.indexOf('js/registry.js') < scripts.indexOf('js/app.js'));
   assert.ok(scripts.indexOf('js/app.js') === scripts.length - 1, 'app.js 必须最后加载');
 });

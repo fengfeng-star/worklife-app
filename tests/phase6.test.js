@@ -12,27 +12,20 @@ function readModule(name) {
   return fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'js', 'modules', name + '.js'), 'utf8');
 }
 
-test('阶段6：游戏包含清单、随机推荐、计时与时长统计', () => {
-  const source = readModule('games');
-  assert.match(source, /add-game/);
-  assert.match(source, /pickRandom/);
-  assert.match(source, /reroll/);
-  assert.match(source, /data-game-toggle/);
-  assert.match(source, /minutesBetween/);
-  assert.match(source, /本周合计/);
+test('阶段6：游戏模块文件已移除', () => {
+  const p = path.join(__dirname, '..', 'src', 'renderer', 'js', 'modules', 'games.js');
+  assert.equal(fs.existsSync(p), false, 'games.js 不应再存在');
 });
 
-test('阶段6：pickRandom 从待玩游戏抽取且尽量排除上次结果', () => {
-  const items = ['a', 'b', 'c'];
-  const results = new Set();
-  for (let i = 0; i < 30; i++) results.add(Utils.pickRandom(items, 'a'));
-  assert.equal(results.has('a'), false, '应排除上次抽到的 a');
-  assert.ok(results.has('b') || results.has('c'));
+test('阶段6：导航注册表不再包含游戏入口', () => {
+  const registry = require('../src/renderer/js/registry');
+  assert.equal(registry.isValidModule('games'), false);
+  assert.equal(registry.findModule('games'), null);
 });
 
-test('阶段6：minutesBetween 用于自动记录游玩时长', () => {
-  const m = Utils.minutesBetween('2026-12-07T20:00:00', '2026-12-07T21:45:00');
-  assert.equal(m, 105);
+test('阶段6：工具函数仍可用于日期与时长通用计算', () => {
+  assert.equal(Utils.minutesBetween('2026-12-07T20:00:00', '2026-12-07T21:45:00'), 105);
+  assert.equal(Domain.dateLabel('2026-12-07'), '12月7日 周一');
 });
 
 test('阶段6：数据与设置包含路径、打开文件夹、备份、恢复、目标、清空', () => {
@@ -47,13 +40,11 @@ test('阶段6：数据与设置包含路径、打开文件夹、备份、恢复�
   assert.match(source, /clearData/);
 });
 
-test('阶段6：首页待玩数不含已通关游戏', () => {
-  const state = { games: { list: [
-    { status: 'playing' },
-    { status: 'notStarted' },
-    { status: 'cleared' }
-  ] } };
-  assert.equal(Domain.pendingGames(state), 2);
+test('阶段6：首页摘要不再展示游戏待玩数', () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'renderer', 'js', 'modules', 'dashboard.js'), 'utf8'
+  );
+  assert.doesNotMatch(source, /游戏娱乐/);
 });
 
 test('阶段6：preload 仅暴露白名单 API', () => {

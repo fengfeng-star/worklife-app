@@ -47,8 +47,8 @@ test('改进5-历史：日期导航状态跨调用保留且可回到今天', () 
   assert.match(Nav.displayLabel('fitness', 'week'), /2026-12-14 ~ 2026-12-20/);
 });
 
-test('改进5-历史：六个模块都接入日期导航并绑定切换事件', () => {
-  const modules = ['dashboard', 'today', 'dev', 'fitness', 'diet', 'games'];
+test('改进5-历史：按日期记录模块都接入日期导航并绑定切换事件', () => {
+  const modules = ['dashboard', 'today', 'fitness', 'diet'];
   modules.forEach(id => {
     const source = read(`src/renderer/js/modules/${id}.js`);
     assert.match(source, /Nav\.html\(/, `${id} 应渲染日期导航`);
@@ -70,11 +70,7 @@ test('改进5-历史：日期导航有配套样式', () => {
   assert.match(css, /\.date-trigger\s*\{/);
 });
 
-test('改进5-历史：游戏统计支持按指定周计算时长', () => {
-  const Games = (function () {
-    const source = read('src/renderer/js/modules/games.js');
-    assert.match(source, /function weekMinutes\(sessions, week\)/, '统计函数应接受指定周');
-    return true;
-  })();
-  assert.equal(Games, true);
+test('改进5-历史：已移除的游戏与开发模块不再有脚本文件', () => {
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/renderer/js/modules/games.js')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/renderer/js/modules/dev.js')), false);
 });

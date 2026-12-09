@@ -38,7 +38,7 @@ test('运行时：Electron 能启动应用、加载页面并初始化数据文�
   assert.equal(result.title, '个人工作台', '页面标题应正确加载');
   assert.equal(result.dataExists, true, '数据文件应被创建');
   assert.equal(result.version, 1);
-  ['dev', 'diet', 'fitness', 'games', 'quickNotes', 'todayTasks', 'version'].forEach(k => {
+  ['diet', 'fitness', 'finance', 'countdowns', 'quickNotes', 'todayTasks', 'version'].forEach(k => {
     assert.ok(result.modules.includes(k), `数据结构应含 ${k}`);
   });
 });

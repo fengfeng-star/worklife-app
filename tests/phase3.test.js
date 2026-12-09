@@ -22,18 +22,14 @@ function baseState() {
 test('阶段3：首页摘要从各模块数据正确计算', () => {
   const s = baseState();
   const day = '2026-12-07';
-  s.dev.tasks.push({ id: '1', status: 'doing' }, { id: '2', status: 'doing' }, { id: '3', status: 'done' });
   s.fitness.weeklyPlan.push({ day: 1, content: '上肢' }, { day: 3, content: '下肢' });
   s.fitness.sessions.push({ id: 's1', date: day, name: '上肢', exercises: [] });
   s.diet.meals.push({ date: day, calories: 420 }, { date: day, calories: 680 }, { date: '2026-12-06', calories: 900 });
-  s.games.list.push({ status: 'playing' }, { status: 'notStarted' }, { status: 'cleared' });
 
   const result = Domain.summaries(s, day);
-  assert.equal(result.devDoing, 2);
   assert.equal(result.fitness.done, 1);
   assert.equal(result.fitness.planned, 2);
   assert.equal(result.calories, 1100);
-  assert.equal(result.pendingGames, 2);
 });
 
 test('阶段3：tasksForDay 只返回当天任务', () => {
@@ -61,13 +57,15 @@ test('阶段3：weekDates 返回本周一到周日', () => {
   assert.equal(dates[6], '2026-12-13');
 });
 
-test('阶段3：首页模块包含四项摘要卡与跳转逻辑', () => {
+test('阶段3：首页模块包含摘要卡与跳转逻辑（无开发/游戏卡）', () => {
   const source = fs.readFileSync(
     path.join(__dirname, '..', 'src', 'renderer', 'js', 'modules', 'dashboard.js'), 'utf8'
   );
-  ['dev', 'fitness', 'diet', 'games'].forEach(id => {
+  ['fitness', 'diet'].forEach(id => {
     assert.match(source, new RegExp(`data-goto="${id}"`), `${id} 摘要卡应可跳转`);
   });
+  assert.doesNotMatch(source, /data-goto="dev"/, '不应再有开发工作卡');
+  assert.doesNotMatch(source, /data-goto="games"/, '不应再有游戏娱乐卡');
   assert.match(source, /quick-note/);
   assert.match(source, /keydown/);
   assert.match(source, /data-toggle-task/);
@@ -75,8 +73,6 @@ test('阶段3：首页模块包含四项摘要卡与跳转逻辑', () => {
 
 test('阶段3：首页在 domain 缺失摘要数据时不报错', () => {
   const result = Domain.summaries({}, '2026-12-07');
-  assert.equal(result.devDoing, 0);
   assert.equal(result.fitness.done, 0);
   assert.equal(result.calories, 0);
-  assert.equal(result.pendingGames, 0);
 });

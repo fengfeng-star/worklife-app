@@ -42,31 +42,25 @@ test('阶段4：不重复任务不生成序列', () => {
   assert.deepEqual(Domain.repeatOccurrences({}, '2026-12-07', '2026-12-10'), []);
 });
 
-test('阶段4：开发工作看板包含三列与拖拽改状态', () => {
-  const source = readModule('dev');
-  ['todo', 'doing', 'done'].forEach(s => {
-    assert.match(source, new RegExp(`key: '${s}'`), `${s} 状态应存在`);
-  });
-  assert.match(source, /draggable="true"/);
-  assert.match(source, /dragstart/);
-  assert.match(source, /dragover/);
-  assert.match(source, /drop/);
+test('阶段4：开发工作模块文件已移除', () => {
+  const p = path.join(__dirname, '..', 'src', 'renderer', 'js', 'modules', 'dev.js');
+  assert.equal(fs.existsSync(p), false, 'dev.js 不应再存在');
 });
 
-test('阶段4：开发工作包含踩坑笔记增删改', () => {
-  const source = readModule('dev');
-  assert.match(source, /data-note-edit/);
-  assert.match(source, /data-note-del/);
-  assert.match(source, /new-note/);
+test('阶段4：首页摘要不再展示开发工作进行中数量', () => {
+  const registry = require('../src/renderer/js/registry');
+  assert.equal(registry.isValidModule('dev'), false);
+  const source = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'renderer', 'js', 'modules', 'dashboard.js'), 'utf8'
+  );
+  assert.doesNotMatch(source, /开发工作/);
 });
 
-test('阶段4：首页进行中数量与看板 doing 状态一致', () => {
-  const state = { dev: { tasks: [
-    { id: '1', status: 'doing' },
-    { id: '2', status: 'todo' },
-    { id: '3', status: 'doing' }
-  ] } };
-  assert.equal(Domain.devDoing(state), 2);
+test('阶段4：移除开发模块后今日计划功能保持完整', () => {
+  const source = readModule('today');
+  assert.match(source, /data-toggle/);
+  assert.match(source, /data-del/);
+  assert.match(source, /data-edit/);
 });
 
 test('阶段4：uid 生成唯一标识', () => {
