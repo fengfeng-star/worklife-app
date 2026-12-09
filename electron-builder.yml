@@ -1,5 +1,6 @@
 appId: com.local.worklife
 productName: 个人工作台
+icon: src/renderer/assets/icon.ico
 directories:
   output: dist
 files:

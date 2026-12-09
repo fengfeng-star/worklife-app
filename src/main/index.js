@@ -15,6 +15,7 @@ function createWindow() {
     minHeight: 640,
     autoHideMenuBar: true,
     title: '个人工作台',
+    icon: path.join(__dirname, '..', 'renderer', 'assets', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'index.js'),
       contextIsolation: true,

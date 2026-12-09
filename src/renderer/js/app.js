@@ -54,7 +54,7 @@
   async function boot() {
     document.getElementById('app').innerHTML = `
       <aside class="sidebar">
-        <h1><img class="brand-logo" src="assets/pompompurin.png" alt="布丁狗">个人工作台</h1>
+        <h1><img class="brand-logo" src="assets/pompompurin-cutout.png" alt="布丁狗">个人工作台</h1>
         <nav id="nav"></nav>
       </aside>
       <main class="content">
