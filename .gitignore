@@ -2,6 +2,7 @@ node_modules/
 dist/
 data/*.json
 data/*.tmp
+个人工作台数据/
 *.log
 .DS_Store
 tests/*-result.json
