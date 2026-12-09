@@ -5,8 +5,11 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const os = require('os');
 
 const ROOT = path.join(__dirname, '..');
+// 测试使用独立临时目录，避免触碰用户真实数据
+const TEST_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'worklife-runtime-'));
 const RESULT = path.join(__dirname, 'smoke-result.json');
 const ELECTRON = path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
 const SMOKE = path.join(__dirname, 'smoke-main.js');
@@ -17,6 +20,7 @@ test('运行时：Electron 能启动应用、加载页面并初始化数据文�
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
   env.ELECTRON_DISABLE_SANDBOX = '1';
+  env.WORKLIFE_DATA_DIR = TEST_DATA_DIR;
 
   try {
     execFileSync(ELECTRON, [SMOKE], {

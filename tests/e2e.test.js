@@ -5,9 +5,13 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const os = require('os');
 
 const ROOT = path.join(__dirname, '..');
-const DATA_FILE = path.join(ROOT, 'data', 'worklife.json');
+// 测试必须使用独立临时目录，绝不读写用户真实数据文件
+const TEST_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'worklife-e2e-'));
+process.env.WORKLIFE_DATA_DIR = TEST_DATA_DIR;
+const DATA_FILE = path.join(TEST_DATA_DIR, 'worklife.json');
 const RESULT = path.join(__dirname, 'e2e-result.json');
 const ELECTRON = path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
 const MAIN = path.join(__dirname, 'e2e-main.js');
