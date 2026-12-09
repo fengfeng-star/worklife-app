@@ -4,6 +4,18 @@
   const { MODULES, findModule, isValidModule } = global.Registry;
   let current = 'dashboard';
 
+  function applyTheme(theme) {
+    document.body.classList.toggle('theme-dark', theme === 'dark');
+  }
+
+  async function setTheme(theme) {
+    applyTheme(theme);
+    await global.Store.commit(d => {
+      d.preferences = d.preferences || {};
+      d.preferences.theme = theme;
+    });
+  }
+
   function renderNav() {
     const nav = document.getElementById('nav');
     nav.innerHTML = MODULES
@@ -49,6 +61,7 @@
     try {
       const data = await global.api.readData();
       global.Store.setState(data);
+      applyTheme(data.preferences && data.preferences.theme);
     } catch (err) {
       document.getElementById('page').innerHTML =
         `<div class="card"><h2>数据读取失败</h2><p class="muted">${global.Utils.escapeHtml(err.message)}</p></div>`;
@@ -58,6 +71,6 @@
     renderPage();
   }
 
-  global.App = { MODULES, navigate, boot, renderPage, getCurrent: () => current };
+  global.App = { MODULES, navigate, boot, renderPage, applyTheme, setTheme, getCurrent: () => current };
   document.addEventListener('DOMContentLoaded', boot);
 })(window);

@@ -21,6 +21,14 @@
         <p class="small muted">所有改动会即时写入本地文件，无需手动保存。建议定期导出副本。</p>
       </div>
       <div class="card">
+        <h2>外观主题</h2>
+        <div class="theme-switch">
+          <button class="btn ${state.preferences && state.preferences.theme === 'dark' ? '' : 'active'}" id="theme-light">淡黄（浅色）</button>
+          <button class="btn ${state.preferences && state.preferences.theme === 'dark' ? 'active' : ''}" id="theme-dark">深色模式</button>
+        </div>
+        <p class="small muted" style="margin-top:8px">选择会自动保存，重启应用后保持。</p>
+      </div>
+      <div class="card">
         <h2>每日目标</h2>
         <div class="row">
           <div class="field"><label>热量（千卡）</label><input class="input" type="number" id="goal-cal" value="${state.diet.goals.calories || 2000}"></div>
@@ -41,6 +49,19 @@
     }).catch(err => {
       const el = container.querySelector('#data-path');
       if (el) el.textContent = '读取失败：' + err.message;
+    });
+
+    const markActive = (theme) => {
+      container.querySelector('#theme-light').classList.toggle('active', theme !== 'dark');
+      container.querySelector('#theme-dark').classList.toggle('active', theme === 'dark');
+    };
+    container.querySelector('#theme-light').addEventListener('click', async () => {
+      await global.App.setTheme('light');
+      markActive('light');
+    });
+    container.querySelector('#theme-dark').addEventListener('click', async () => {
+      await global.App.setTheme('dark');
+      markActive('dark');
     });
 
     container.querySelector('#open-folder').addEventListener('click', () => global.api.openFolder());

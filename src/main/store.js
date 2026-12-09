@@ -37,7 +37,8 @@ function defaultData() {
     },
     games: { list: [], sessions: [] },
     finance: { records: [], budget: {}, categories: [] },
-    countdowns: []
+    countdowns: [],
+    preferences: { theme: 'light' }
   };
 }
 
@@ -100,7 +101,8 @@ function readData(dataPath) {
         goals: { ...base.diet.goals, ...((parsed.diet && parsed.diet.goals) || {}) }
       },
       games: { ...base.games, ...(parsed.games || {}) },
-      finance: { ...base.finance, ...(parsed.finance || {}) }
+      finance: { ...base.finance, ...(parsed.finance || {}) },
+      preferences: { ...base.preferences, ...(parsed.preferences || {}) }
     };
   } catch (err) {
     throw new Error('数据文件损坏，请使用备份恢复：' + err.message);
