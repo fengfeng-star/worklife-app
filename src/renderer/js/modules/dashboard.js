@@ -2,6 +2,7 @@
   'use strict';
 
   const D = global.Domain;
+  const Nav = global.DateNav;
 
   function priorityTag(p) {
     if (p === 'high') return '<span class="tag tag-high">高</span>';
@@ -21,13 +22,15 @@
   }
 
   function render(container, state) {
-    const day = D.dateKey(new Date());
+    const day = Nav.getDay('dashboard');
+    const today = D.dateKey(new Date());
     const tasks = D.tasksForDay(state, day);
     const s = D.summaries(state, day);
     const notes = D.sortedNotes(state.quickNotes);
 
     container.innerHTML = `
-      <p class="page-sub">${D.greeting(new Date())} · ${day}</p>
+      ${Nav.html('dashboard', 'day')}
+      <p class="page-sub">${day === today ? D.greeting(new Date()) : '往日回顾'} · ${D.dateLabel(day)}</p>
       <div class="row">
         <div class="card">
           <h2>今日计划 <button class="btn small" data-goto="today" style="float:right">查看全部</button></h2>
@@ -36,6 +39,7 @@
         <div class="card">
           <h2>快速备忘 <span class="small muted">共 ${notes.length} 条</span></h2>
           <input class="input" id="quick-note" placeholder="随手写点什么，回车保存…">
+          <p class="small muted" style="margin-top:6px">备忘按时间统一记录，切换日期可查看当天计划与摘要。</p>
           <div class="note-list">
             ${notes.length ? notes.map(n => `<div class="note-item" data-note-id="${n.id}">
               <span class="note-text">${global.Utils.escapeHtml(n.text)}</span>
@@ -51,6 +55,8 @@
         <div class="stat" data-goto="diet" style="cursor:pointer"><div class="label">饮食计划</div><div class="value">${s.calories}</div><div class="small muted">今日摄入千卡</div></div>
         <div class="stat" data-goto="games" style="cursor:pointer"><div class="label">游戏娱乐</div><div class="value">${s.pendingGames}</div><div class="small muted">条待玩清单</div></div>
       </div>`;
+
+    Nav.bind(container, 'dashboard', 'day', () => global.App.renderPage());
 
     container.querySelectorAll('[data-goto]').forEach(el => {
       el.addEventListener('click', () => global.App.navigate(el.dataset.goto));

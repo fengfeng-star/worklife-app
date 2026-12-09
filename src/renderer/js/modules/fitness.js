@@ -2,6 +2,7 @@
   'use strict';
 
   const D = global.Domain;
+  const Nav = global.DateNav;
   const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
 
   function openPlanForm(existing, defaultDay) {
@@ -155,9 +156,12 @@
 
   function render(container, state) {
     const plan = state.fitness.weeklyPlan || [];
-    const sessions = state.fitness.sessions || [];
-    const todayDow = (new Date().getDay() === 0 ? 7 : new Date().getDay());
-    const dates = D.weekDates(new Date());
+    const allSessions = state.fitness.sessions || [];
+    const selectedWeek = Nav.getWeek('fitness');
+    const dates = D.weekDates(selectedWeek);
+    const sessions = allSessions.filter(s => dates.includes(s.date));
+    const today = D.dateKey(new Date());
+    const todayDow = dates.includes(today) ? (new Date().getDay() === 0 ? 7 : new Date().getDay()) : 0;
     const doneDates = sessions.map(s => s.date);
 
     const weekCells = WEEK.map((w, i) => {
@@ -172,7 +176,7 @@
       </div>`;
     }).join('');
 
-    const trendData = trend(state);
+    const trendData = D.fitnessTrends(sessions);
     const trendParts = [];
     if (trendData.running.length) {
       const runMax = Math.max(0.1, ...trendData.running.map(p => p.distance));
@@ -195,6 +199,7 @@
       : '<p class="empty">记录训练后这里显示重量与距离趋势。</p>';
 
     container.innerHTML = `
+      ${Nav.html('fitness', 'week')}
       <div class="toolbar">
         <button class="btn" id="set-plan">设置周计划</button>
         <button class="btn btn-primary" id="add-session">+ 记录训练</button>
@@ -215,6 +220,7 @@
         <div class="card"><h2>进步趋势</h2>${trendHtml}</div>
       </div>`;
 
+    Nav.bind(container, 'fitness', 'week', () => global.App.renderPage());
     container.querySelector('#set-plan').addEventListener('click', () => openPlanForm());
     container.querySelector('#add-session').addEventListener('click', () => openSessionForm());
     container.querySelectorAll('[data-plan-day]').forEach(cell => {

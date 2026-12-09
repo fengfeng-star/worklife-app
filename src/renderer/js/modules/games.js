@@ -2,6 +2,7 @@
   'use strict';
 
   const D = global.Domain;
+  const Nav = global.DateNav;
   let lastPicked = null;
   const running = {};
 
@@ -48,22 +49,31 @@
     });
   }
 
-  function weekMinutes(sessions) {
-    const dates = D.weekDates(new Date());
+  function sessionDay(s) {
+    return D.dateKey(new Date(s.start || s.date || Date.now()));
+  }
+
+  function weekMinutes(sessions, week) {
+    const dates = D.weekDates(week || new Date());
     return (sessions || [])
-      .filter(s => dates.includes(s.date) && s.minutes)
+      .filter(s => dates.includes(sessionDay(s)) && s.minutes)
       .reduce((sum, s) => sum + s.minutes, 0);
   }
 
   function render(container, state) {
     const list = state.games.list || [];
-    const sessions = state.games.sessions || [];
+    const allSessions = state.games.sessions || [];
+    const selectedWeek = Nav.getWeek('games');
+    const weekDates = D.weekDates(selectedWeek);
+    const sessions = allSessions.filter(s => weekDates.includes(sessionDay(s)));
     const pending = list.filter(g => g.status !== 'cleared');
     const picked = pending.length ? global.Utils.pickRandom(pending, lastPicked) : null;
     if (picked) lastPicked = picked.id;
-    const total = weekMinutes(sessions.map(s => ({ ...s, date: D.dateKey(new Date(s.start || s.date || Date.now())) })));
+    const total = weekMinutes(sessions, selectedWeek);
+    const nameOf = id => (list.find(g => g.id === id) || {}).name || '已删除的游戏';
 
     container.innerHTML = `
+      ${Nav.html('games', 'week')}
       <div class="toolbar"><button class="btn btn-primary" id="add-game">+ 添加游戏</button></div>
       <div class="card" style="background:var(--accent-soft)">
         <div class="row" style="align-items:center">
@@ -90,9 +100,11 @@
         <div class="card"><h2>游玩统计</h2>
           <div class="stat"><div class="label">本周合计</div><div class="value">${(total / 60).toFixed(1)}</div><div class="small muted">小时</div></div>
           <div style="margin-top:14px" class="small muted">共 ${sessions.length} 次游玩记录</div>
+          ${sessions.length ? `<div style="margin-top:10px">${sessions.slice().sort((a, b) => sessionDay(a).localeCompare(sessionDay(b))).map(s => `<div class="list-item"><div class="small"><strong>${global.Utils.escapeHtml(nameOf(s.gameId))}</strong> · ${D.dateLabel(sessionDay(s))} · ${s.minutes || 0} 分钟</div></div>`).join('')}</div>` : '<p class="empty">这一周还没有游玩记录。</p>'}
         </div>
       </div>`;
 
+    Nav.bind(container, 'games', 'week', () => global.App.renderPage());
     container.querySelector('#add-game').addEventListener('click', () => openGameForm());
     container.querySelector('#reroll').addEventListener('click', () => global.App.renderPage());
 

@@ -2,6 +2,7 @@
   'use strict';
 
   const D = global.Domain;
+  const Nav = global.DateNav;
   const MEALS = [
     { key: 'breakfast', name: '早餐' },
     { key: 'lunch', name: '午餐' },
@@ -9,7 +10,7 @@
     { key: 'snack', name: '加餐' }
   ];
 
-  function openMealForm(state, existing) {
+  function openMealForm(state, existing, defaultDay) {
     const m = existing || {};
     const templates = state.diet.foodTemplates || [];
     const mask = document.createElement('div');
@@ -17,7 +18,7 @@
     mask.innerHTML = `<div class="modal">
       <h2>${existing ? '编辑餐食' : '记一餐'}</h2>
       <div class="row">
-        <div class="field"><label>日期</label><input class="input" type="date" id="m-date" value="${m.date || D.dateKey(new Date())}"></div>
+        <div class="field"><label>日期</label><input class="input" type="date" id="m-date" value="${m.date || defaultDay || D.dateKey(new Date())}"></div>
         <div class="field"><label>餐次</label><select class="select" id="m-type">
           ${MEALS.map(x => `<option value="${x.key}" ${m.type === x.key ? 'selected' : ''}>${x.name}</option>`).join('')}
         </select></div>
@@ -68,20 +69,22 @@
   }
 
   function render(container, state) {
-    const day = D.dateKey(new Date());
+    const day = Nav.getDay('diet');
+    const today = D.dateKey(new Date());
     const goals = state.diet.goals || {};
     const calories = D.caloriesToday(state, day);
     const cups = (state.diet.water || {})[day] || 0;
     const meals = (state.diet.meals || []).filter(m => m.date === day);
 
     container.innerHTML = `
+      ${Nav.html('diet', 'day')}
       <div class="toolbar">
         <button class="btn btn-primary" id="add-meal">+ 记一餐</button>
         <button class="btn" id="edit-goals">设置每日目标</button>
       </div>
       <div class="row">
         <div class="card">
-          <div class="label small muted">今日摄入</div>
+          <div class="label small muted">${day === today ? '今日' : '当日'}摄入</div>
           <div style="font-size:24px;font-weight:500;margin:6px 0">${calories} <span class="small muted">/ ${goals.calories || 2000} 千卡</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.round(calories / (goals.calories || 2000) * 100))}%"></div></div>
         </div>
@@ -94,16 +97,17 @@
           </div>
         </div>
       </div>
-      <div class="card"><h2>今日餐食</h2>
+      <div class="card">${day === today ? '<h2>今日餐食</h2>' : `<h2>${D.dateLabel(day)} 餐食</h2>`}
         ${meals.length ? meals.map(m => `<div class="list-item" data-meal-id="${m.id}">
           <div><strong>${MEALS.find(x => x.key === m.type) ? MEALS.find(x => x.key === m.type).name : m.type}</strong> · ${global.Utils.escapeHtml(m.food)}
             <span style="float:right">${m.calories} 千卡
               <button class="btn small" data-meal-edit style="margin-left:6px">编辑</button>
               <button class="btn small btn-danger" data-meal-del>删除</button></span></div>
-        </div>`).join('') : '<p class="empty">今天还没有记录餐食。</p>'}
+        </div>`).join('') : `<p class="empty">${day === today ? '今天' : '这天'}还没有记录餐食。</p>`}
       </div>`;
 
-    container.querySelector('#add-meal').addEventListener('click', () => openMealForm(state));
+    Nav.bind(container, 'diet', 'day', () => global.App.renderPage());
+    container.querySelector('#add-meal').addEventListener('click', () => openMealForm(state, null, day));
     container.querySelector('#water-plus').addEventListener('click', () => {
       global.Store.commit(d => { d.diet.water[day] = (d.diet.water[day] || 0) + 1; });
     });

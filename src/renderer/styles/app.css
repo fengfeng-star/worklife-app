@@ -82,6 +82,15 @@
 .btn-danger { color: var(--danger); border-color: #f3cbd5; }
 .btn-danger:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
 
+/* 日期导航 */
+.date-nav {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 8px 10px; margin-bottom: 16px;
+}
+.date-nav-input { width: 148px; padding: 5px 8px; }
+.date-nav-label { margin-left: auto; font-weight: 600; color: var(--accent-deep); }
+
 /* 表单 */
 .input, .textarea, .select {
   width: 100%; border: 1px solid var(--border-strong); border-radius: 9px;

@@ -2,6 +2,7 @@
   'use strict';
 
   const D = global.Domain;
+  const Nav = global.DateNav;
   let selectedDay = D.dateKey(new Date());
 
   function tag(p) {
@@ -84,19 +85,21 @@
   }
 
   function render(container, state) {
-    selectedDay = D.dateKey(new Date());
+    selectedDay = Nav.getDay('today');
     const tasks = D.tasksForDay(state, selectedDay);
     const doneCount = tasks.filter(t => t.completed).length;
 
     container.innerHTML = `
+      ${Nav.html('today', 'day')}
       <div class="toolbar">
         <button class="btn btn-primary" id="add-task">+ 添加任务</button>
-        <span class="muted">${selectedDay} · ${doneCount} / ${tasks.length} 已完成</span>
+        <span class="muted">${doneCount} / ${tasks.length} 已完成</span>
       </div>
       <div class="card">
         ${tasks.length ? tasks.map(taskRow).join('') : '<p class="empty">这一天还没有任务。</p>'}
       </div>`;
 
+    Nav.bind(container, 'today', 'day', () => global.App.renderPage());
     container.querySelector('#add-task').addEventListener('click', () => openForm(container));
 
     container.querySelectorAll('[data-id]').forEach(row => {

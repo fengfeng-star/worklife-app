@@ -1,6 +1,9 @@
 (function (global) {
   'use strict';
 
+  const D = global.Domain;
+  const Nav = global.DateNav;
+  Nav.initDay('dev', 'all');
   const STATUSES = [
     { key: 'todo', name: '待办' },
     { key: 'doing', name: '进行中' },
@@ -88,8 +91,11 @@
   }
 
   function render(container, state) {
-    const tasks = state.dev.tasks || [];
-    const notes = state.dev.notes || [];
+    const day = Nav.getDay('dev');
+    const allTasks = state.dev.tasks || [];
+    const allNotes = state.dev.notes || [];
+    const tasks = allTasks.filter(t => D.createdOn(t, day));
+    const notes = allNotes.filter(n => D.createdOn(n, day));
     const columns = STATUSES.map(s => {
       const list = tasks.filter(t => t.status === s.key);
       return `<div class="board-col" data-status="${s.key}">
@@ -99,9 +105,10 @@
     }).join('');
 
     container.innerHTML = `
+      ${Nav.html('dev', 'day', { allowAll: true })}
       <div class="toolbar">
         <button class="btn btn-primary" id="new-task">+ 新建任务</button>
-        <span class="muted">拖动卡片可改变状态</span>
+        <span class="muted">${Nav.isAll('dev') ? '全部日期 · 共 ' + allTasks.length + ' 个任务' : D.dateLabel(day) + ' 创建'} · 拖动卡片可改变状态</span>
       </div>
       <div class="board">${columns}</div>
       <div class="card" style="margin-top:18px">
@@ -114,6 +121,7 @@
         </div>`).join('') : '<p class="empty">还没有笔记。</p>'}
       </div>`;
 
+    Nav.bind(container, 'dev', 'day', () => global.App.renderPage());
     container.querySelector('#new-task').addEventListener('click', () => openTaskForm(container));
     container.querySelector('#new-note').addEventListener('click', () => openNoteForm(container));
 

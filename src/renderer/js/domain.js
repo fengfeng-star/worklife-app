@@ -133,6 +133,37 @@
     return { strength: byExercise, running };
   }
 
+  function parseDateKey(key) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function shiftDate(key, delta) {
+    const d = parseDateKey(key);
+    if (!d) return key;
+    d.setDate(d.getDate() + delta);
+    return dateKey(d);
+  }
+
+  function dateLabel(key) {
+    const d = parseDateKey(key);
+    if (!d) return String(key || '');
+    const names = ['日', '一', '二', '三', '四', '五', '六'];
+    return `${d.getMonth() + 1}月${d.getDate()}日 周${names[d.getDay()]}`;
+  }
+
+  function weekLabel(dates) {
+    if (!dates || !dates.length) return '';
+    return `${monthDay(dates[0])} - ${monthDay(dates[dates.length - 1])}`;
+  }
+
+  function createdOn(item, day) {
+    if (day === 'all') return true;
+    if (!item || !item.createdAt) return false;
+    return dateKey(new Date(item.createdAt)) === day;
+  }
+
   function sortedNotes(notes) {
     return (notes || []).slice().sort((a, b) => {
       const ta = a && a.createdAt ? new Date(a.createdAt).getTime() : 0;
@@ -152,6 +183,6 @@
   return {
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
     caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends,
-    sortedNotes, noteTime
+    sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, createdOn
   };
 });
