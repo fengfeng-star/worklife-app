@@ -9,8 +9,8 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (D) {
   'use strict';
 
-  // 每个模块的当前查看日期，跨渲染保留（不写入数据文件，仅本次运行内有效）
   const state = {};
+  const WEEK_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
 
   function today() {
     return D.dateKey(new Date());
@@ -45,61 +45,120 @@
     if (!state[moduleId].day) state[moduleId].day = day;
   }
 
+  // 顶部只展示可读日期，用户点击后展开小日历
+  function displayLabel(moduleId, kind) {
+    if (kind === 'week') {
+      const dates = D.weekDates(getWeek(moduleId));
+      const isCurrentWeek = dates.includes(today());
+      return `${dates[0]} ~ ${dates[6]}（${isCurrentWeek ? '本周' : '其他周'}）`;
+    }
+    if (isAll(moduleId)) return '全部日期';
+    const day = getDay(moduleId);
+    const d = D.parseDateKey(day);
+    if (!d) return String(day || '');
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  }
+
   function html(moduleId, kind, opts) {
     const options = opts || {};
     const all = isAll(moduleId);
-    const day = getDay(moduleId);
-    const week = getWeek(moduleId);
-    const dates = D.weekDates(week);
-    const value = kind === 'week' ? week : (all ? today() : day);
-    const label = kind === 'week'
-      ? `${D.weekLabel(dates)}（${dates.filter(d => D.dateKey(new Date()) === d).length ? '本周' : '历史'}）`
-      : (all ? '全部日期' : D.dateLabel(day));
-
+    const value = kind === 'week' ? getWeek(moduleId) : (all ? today() : getDay(moduleId));
     return `<div class="date-nav" data-datenav="${moduleId}" data-kind="${kind}">
-      <button class="btn small" data-nav-prev title="${kind === 'week' ? '上一周' : '前一天'}">‹ ${kind === 'week' ? '上一周' : '前一天'}</button>
-      <input type="date" class="input date-nav-input" data-nav-date value="${value}" aria-label="选择日期">
-      <button class="btn small" data-nav-next title="${kind === 'week' ? '下一周' : '后一天'}">${kind === 'week' ? '下一周' : '后一天'} ›</button>
-      <button class="btn small" data-nav-today>回到今天</button>
-      ${options.allowAll ? `<button class="btn small ${all ? 'btn-primary' : ''}" data-nav-all>全部</button>` : ''}
-      <span class="date-nav-label small muted">${label}</span>
+      <button type="button" class="date-trigger" data-nav-trigger title="点击选择日期">
+        <span class="date-trigger-icon">▦</span>
+        <span class="date-trigger-text">${displayLabel(moduleId, kind)}</span>
+        <span class="date-trigger-caret">▾</span>
+      </button>
+      ${options.allowAll ? `<button type="button" class="btn small ${all ? 'btn-primary' : ''}" data-nav-all>全部</button>` : ''}
+      <input type="hidden" class="date-nav-input" data-nav-date value="${value}" aria-label="当前日期">
+      <div class="calendar-pop" data-nav-pop hidden></div>
     </div>`;
+  }
+
+  function calendarHtml(selectedKey) {
+    const selected = D.parseDateKey(selectedKey) || new Date();
+    const grid = D.calendarMonth(selected.getFullYear(), selected.getMonth() + 1);
+    const cells = grid.cells.map(cell => {
+      const classes = ['cal-cell'];
+      if (!cell.inMonth) classes.push('cal-out');
+      if (cell.key === selectedKey) classes.push('cal-selected');
+      if (cell.key === today()) classes.push('cal-today');
+      return `<button type="button" class="${classes.join(' ')}" data-cal-date="${cell.key}">${cell.day}</button>`;
+    }).join('');
+    return `<div class="cal-head">
+        <button type="button" class="cal-arrow" data-cal-prev>‹</button>
+        <span class="cal-title">${grid.year}年${grid.month}月</span>
+        <button type="button" class="cal-arrow" data-cal-next>›</button>
+      </div>
+      <div class="cal-week">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<span>${w}</span>`).join('')}</div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-foot"><button type="button" class="btn small" data-cal-today>回到今天</button></div>`;
   }
 
   function bind(container, moduleId, kind, onChange) {
     const nav = container.querySelector(`[data-datenav="${moduleId}"]`);
     if (!nav) return;
-    const step = kind === 'week' ? 7 : 1;
-    const change = (value) => {
+    const pop = nav.querySelector('[data-nav-pop]');
+    const hiddenInput = nav.querySelector('[data-nav-date]');
+    const triggerText = nav.querySelector('.date-trigger-text');
+
+    const currentValue = () => kind === 'week' ? getWeek(moduleId) : (isAll(moduleId) ? today() : getDay(moduleId));
+
+    const refresh = () => {
+      hiddenInput.value = currentValue();
+      if (triggerText) triggerText.textContent = displayLabel(moduleId, kind);
+    };
+
+    const close = () => { pop.hidden = true; };
+
+    const choose = (value) => {
       if (kind === 'week') setWeek(moduleId, value);
       else setDay(moduleId, value);
+      refresh();
+      close();
       onChange();
     };
-    nav.querySelector('[data-nav-prev]').addEventListener('click', () => {
-      const from = kind === 'week' ? getWeek(moduleId) : getDay(moduleId);
-      change(D.shiftDate(from, -step));
+
+    nav.querySelector('[data-nav-trigger]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!pop.hidden) { close(); return; }
+      pop.innerHTML = calendarHtml(currentValue());
+      pop.hidden = false;
     });
-    nav.querySelector('[data-nav-next]').addEventListener('click', () => {
-      const from = kind === 'week' ? getWeek(moduleId) : getDay(moduleId);
-      change(D.shiftDate(from, step));
+
+    pop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dayBtn = e.target.closest('[data-cal-date]');
+      if (dayBtn) { choose(dayBtn.getAttribute('data-cal-date')); return; }
+
+      const arrow = e.target.closest('[data-cal-prev],[data-cal-next]');
+      if (arrow) {
+        const cur = D.parseDateKey(currentValue()) || new Date();
+        const delta = arrow.hasAttribute('data-cal-prev') ? -1 : 1;
+        const target = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
+        pop.innerHTML = calendarHtml(D.dateKey(target));
+        return;
+      }
+
+      if (e.target.closest('[data-cal-today]')) {
+        choose(today());
+      }
     });
-    const input = nav.querySelector('[data-nav-date]');
-    input.addEventListener('change', () => {
-      if (input.value) change(input.value);
-    });
-    nav.querySelector('[data-nav-today]').addEventListener('click', () => {
-      if (kind === 'week') setWeek(moduleId, today());
-      else setDay(moduleId, today());
-      onChange();
-    });
+
     const allBtn = nav.querySelector('[data-nav-all]');
     if (allBtn) {
       allBtn.addEventListener('click', () => {
         setDay(moduleId, isAll(moduleId) ? today() : 'all');
+        refresh();
         onChange();
       });
     }
+
+    refresh();
   }
 
-  return { today, getDay, setDay, getWeek, setWeek, isAll, initDay, html, bind };
+  return {
+    today, getDay, setDay, getWeek, setWeek, isAll, initDay,
+    html, bind, displayLabel, calendarHtml
+  };
 });

@@ -158,6 +158,29 @@
     return `${monthDay(dates[0])} - ${monthDay(dates[dates.length - 1])}`;
   }
 
+  // 生成某年某月的日历网格（周一为第一天），便于点击弹出小日历选择日期
+  function calendarMonth(year, month) {
+    const y = Number(year);
+    const m = Number(month);
+    const first = new Date(y, m - 1, 1);
+    const startDow = first.getDay() === 0 ? 6 : first.getDay() - 1;
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const prevDays = new Date(y, m - 1, 0).getDate();
+    const cells = [];
+    for (let i = startDow - 1; i >= 0; i--) {
+      const d = prevDays - i;
+      cells.push({ key: dateKey(new Date(y, m - 2, d)), day: d, inMonth: false });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({ key: dateKey(new Date(y, m - 1, d)), day: d, inMonth: true });
+    }
+    while (cells.length % 7 !== 0) {
+      const nextD = cells.length - (startDow + daysInMonth) + 1;
+      cells.push({ key: dateKey(new Date(y, m, nextD)), day: nextD, inMonth: false });
+    }
+    return { year: y, month: m, cells };
+  }
+
   function createdOn(item, day) {
     if (day === 'all') return true;
     if (!item || !item.createdAt) return false;
@@ -183,6 +206,6 @@
   return {
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
     caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends,
-    sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, createdOn
+    sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, calendarMonth, createdOn
   };
 });

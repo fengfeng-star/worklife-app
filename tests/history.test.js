@@ -43,8 +43,8 @@ test('改进5-历史：日期导航状态跨调用保留且可回到今天', () 
   assert.equal(Nav.getDay('today'), Nav.today());
   Nav.setWeek('fitness', '2026-12-20');
   assert.equal(Nav.getWeek('fitness'), '2026-12-14');
-  assert.match(Nav.html('fitness', 'week'), /data-nav-prev/);
-  assert.match(Nav.html('fitness', 'week'), /12月14日 - 12月20日/);
+  assert.match(Nav.html('fitness', 'week'), /data-nav-trigger/);
+  assert.match(Nav.displayLabel('fitness', 'week'), /2026-12-14 ~ 2026-12-20/);
 });
 
 test('改进5-历史：六个模块都接入日期导航并绑定切换事件', () => {
@@ -67,7 +67,7 @@ test('改进5-历史：页面按依赖顺序加载日期导航组件', () => {
 test('改进5-历史：日期导航有配套样式', () => {
   const css = read('src/renderer/styles/app.css');
   assert.match(css, /\.date-nav\s*\{/);
-  assert.match(css, /\.date-nav-input\s*\{/);
+  assert.match(css, /\.date-trigger\s*\{/);
 });
 
 test('改进5-历史：游戏统计支持按指定周计算时长', () => {
