@@ -31,6 +31,9 @@ app.whenReady().then(async () => {
   await win.loadFile(path.join(__dirname, '..', 'src', 'renderer', 'index.html'));
   const title = await win.webContents.executeJavaScript('document.title');
   checks.title = title;
+  checks.logoLoaded = await win.webContents.executeJavaScript(
+    "(function(){var img=document.querySelector('.brand-logo');return !!(img && img.complete && img.naturalWidth>0);})()"
+  );
   fs.writeFileSync(
     path.join(__dirname, 'smoke-result.json'),
     JSON.stringify(checks, null, 2),

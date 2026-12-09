@@ -14,11 +14,10 @@
   font-size: 16px; font-weight: 600; letter-spacing: .3px;
   margin: 0 6px 26px; color: var(--accent-deep);
 }
-.sidebar h1::before {
-  content: ""; width: 28px; height: 28px; flex: 0 0 28px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--accent-soft), var(--accent));
-  box-shadow: 0 3px 8px var(--shadow-hover);
+.brand-logo {
+  width: 32px; height: 32px; flex: 0 0 32px;
+  border-radius: 9px; object-fit: contain;
+  background: var(--surface-2);
 }
 .nav-item {
   display: flex; align-items: center; gap: 10px;
