@@ -78,11 +78,10 @@
           ${upcoming.length ? upcoming.map(c => `
             <div class="list-item" data-cd-id="${c.id}">
               <div style="display:flex;gap:10px;align-items:center;flex:1">
-                <div class="cd-num">${c.days}</div>
+                <div class="cd-unit-group"><div class="cd-num">${c.days}</div><span class="cd-unit">天后</span></div>
                 <div style="flex:1"><strong>${esc(c.name)}</strong>
                   <div class="small muted">${esc(c.date)}${c.yearly ? ' · 每年' : ''}${c.note ? ' · ' + esc(c.note) : ''}</div>
                 </div>
-                <span class="small muted">天后</span>
               </div>
               <div style="margin-top:4px"><button class="btn small" data-cd-edit>编辑</button> <button class="btn small btn-danger" data-cd-del>删</button></div>
             </div>`).join('') : '<p class="empty">还没有未来的倒数日。</p>'}
@@ -92,11 +91,10 @@
           ${past.length ? past.map(c => `
             <div class="list-item" data-cd-id="${c.id}">
               <div style="display:flex;gap:10px;align-items:center;flex:1">
-                <div class="cd-num past">${Math.abs(c.days)}</div>
+                <div class="cd-unit-group"><div class="cd-num past">${Math.abs(c.days)}</div><span class="cd-unit">天前</span></div>
                 <div style="flex:1"><strong>${esc(c.name)}</strong>
                   <div class="small muted">${esc(c.date)}${c.note ? ' · ' + esc(c.note) : ''}</div>
                 </div>
-                <span class="small muted">天前</span>
               </div>
               <div style="margin-top:4px"><button class="btn small" data-cd-edit>编辑</button> <button class="btn small btn-danger" data-cd-del>删</button></div>
             </div>`).join('') : '<p class="empty">没有过去的记录。</p>'}

@@ -140,6 +140,9 @@
   background: linear-gradient(135deg, var(--accent), var(--accent-deep));
 }
 .cd-num.past { background: var(--border-strong); }
+/* 天数与“天后/天前”紧贴成一组，避免单位被挤到行尾 */
+.cd-unit-group { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.cd-unit { font-size: 12px; color: var(--muted); white-space: nowrap; }
 
 /* 表单 */
 .input, .textarea, .select {
