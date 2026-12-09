@@ -22,7 +22,7 @@ test('阶段7-验收1：程序不依赖浏览器与登录，main 入口正确', 
 });
 
 test('阶段7-验收2：现有模块全部注册并实现 render', () => {
-  const ids = ['dashboard', 'today', 'fitness', 'diet', 'settings'];
+  const ids = ['dashboard', 'today', 'fitness', 'diet', 'finance', 'countdown', 'settings'];
   ids.forEach(id => {
     const source = read(`src/renderer/js/modules/${id}.js`);
     assert.match(source, /global\.Modules\.[a-z]+ = \{ render/, `${id} 应导出 render`);
@@ -56,7 +56,7 @@ test('阶段7-验收5：数据落盘为独立 JSON 文件且原子写入', () =>
 });
 
 test('阶段7-验收6：任何改动都经 commit 写盘，无手动保存按钮', () => {
-  const ids = ['dashboard', 'today', 'fitness', 'diet', 'settings'];
+  const ids = ['dashboard', 'today', 'fitness', 'diet', 'finance', 'countdown', 'settings'];
   ids.forEach(id => {
     const source = read(`src/renderer/js/modules/${id}.js`);
     if (id === 'settings') return;
@@ -80,7 +80,7 @@ test('阶段7-验收8：无联网、无云、无手机端、无分享、无推�
   const allSources = [
     'src/main/index.js', 'src/main/store.js', 'src/main/ipc.js',
     'src/preload/index.js', 'src/renderer/js/app.js',
-    ...['dashboard', 'today', 'fitness', 'diet', 'settings']
+    ...['dashboard', 'today', 'fitness', 'diet', 'finance', 'countdown', 'settings']
       .map(id => `src/renderer/js/modules/${id}.js`)
   ].map(read).join('\n');
   assert.doesNotMatch(allSources, /\bfetch\(|axios|WebSocket|https?:\/\//, '不应有联网代码');

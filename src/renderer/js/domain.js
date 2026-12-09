@@ -76,9 +76,12 @@
   }
 
   function summaries(state, day) {
+    const nearest = countdownList(state, day)[0] || null;
     return {
       fitness: fitnessWeek(state, day),
-      calories: caloriesToday(state, day)
+      calories: caloriesToday(state, day),
+      finance: financeSummary(state, monthKey(day)),
+      nearestCountdown: nearest && nearest.days >= 0 ? nearest : null
     };
   }
 
@@ -182,6 +185,31 @@
     };
   }
 
+  // 倒数日：计算距目标日的天数，支持年度重复
+  function daysUntil(target, from, yearly) {
+    const base = from instanceof Date ? from : (from ? new Date(from) : new Date());
+    const todayNoon = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 12, 0, 0);
+    let targetDate = parseDateKey(target);
+    if (!targetDate) return null;
+    if (yearly) {
+      targetDate = new Date(todayNoon.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 12, 0, 0);
+      if (targetDate < todayNoon) {
+        targetDate = new Date(todayNoon.getFullYear() + 1, targetDate.getMonth(), targetDate.getDate(), 12, 0, 0);
+      }
+    } else {
+      targetDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 12, 0, 0);
+    }
+    const diff = Math.round((targetDate - todayNoon) / 86400000);
+    return diff;
+  }
+
+  function countdownList(state, from) {
+    const items = ((state && state.countdowns) || []).slice();
+    return items.map(item => ({ ...item, days: daysUntil(item.date, from, !!item.yearly) }))
+      .filter(item => item.days !== null)
+      .sort((a, b) => Math.abs(a.days) - Math.abs(b.days));
+  }
+
   // 生成某年某月的日历网格（周一为第一天），便于点击弹出小日历选择日期
   function calendarMonth(year, month) {
     const y = Number(year);
@@ -231,6 +259,6 @@
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
     caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends,
     sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, calendarMonth, createdOn,
-    monthKey, financeSummary
+    monthKey, financeSummary, daysUntil, countdownList
   };
 });

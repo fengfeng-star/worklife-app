@@ -53,7 +53,7 @@ test('端到端：写入数据后关闭进程，重启后数据仍完整保留',
 test('端到端：断网环境下应用仍能启动、渲染页面、模块导航齐全', { timeout: 120000 }, () => {
   const verified = runApp('verify');
   assert.equal(verified.title, '个人工作台', '页面标题应正常加载');
-  assert.equal(verified.navCount, 6, '当前六个模块导航应齐全');
+  assert.equal(verified.navCount, 7, '七个模块导航应齐全');
   assert.equal(verified.pageRendered, true, '页面内容应正常渲染');
   assert.equal(verified.noNetworkRequests, true, `断网下不应发起任何网络请求，实际：${verified.networkRequests.join(', ')}`);
 });

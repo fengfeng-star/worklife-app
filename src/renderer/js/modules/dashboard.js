@@ -52,6 +52,8 @@
       <div class="stat-grid">
         <div class="stat" data-goto="fitness" style="cursor:pointer"><div class="label">健身计划</div><div class="value">${s.fitness.done} / ${s.fitness.planned}</div><div class="small muted">本周已完成</div></div>
         <div class="stat" data-goto="diet" style="cursor:pointer"><div class="label">饮食计划</div><div class="value">${s.calories}</div><div class="small muted">当日摄入千卡</div></div>
+        <div class="stat" data-goto="finance" style="cursor:pointer"><div class="label">本月支出</div><div class="value">¥${s.finance.expense.toFixed(0)}</div><div class="small muted">记账 · 预算 ¥${s.finance.budget.toFixed(0)}</div></div>
+        <div class="stat" data-goto="countdown" style="cursor:pointer"><div class="label">最近倒数日</div><div class="value">${s.nearestCountdown ? s.nearestCountdown.days : '—'}</div><div class="small muted">${s.nearestCountdown ? global.Utils.escapeHtml(s.nearestCountdown.name) : '点此添加'}</div></div>
       </div>`;
 
     Nav.bind(container, 'dashboard', 'day', () => global.App.renderPage());
