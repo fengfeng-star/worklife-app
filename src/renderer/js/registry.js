@@ -11,6 +11,7 @@
     { id: 'today', name: '今日计划' },
     { id: 'fitness', name: '健身计划' },
     { id: 'diet', name: '饮食计划' },
+    { id: 'finance', name: '记账' },
     { id: 'settings', name: '数据与设置' }
   ];
 

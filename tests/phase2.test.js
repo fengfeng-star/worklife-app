@@ -9,10 +9,10 @@ const Registry = require('../src/renderer/js/registry');
 
 const HTML_PATH = path.join(__dirname, '..', 'src', 'renderer', 'index.html');
 
-test('阶段2：注册表模块顺序正确（已移除游戏与开发）', () => {
-  assert.equal(Registry.MODULES.length, 5);
+test('阶段2：注册表模块顺序正确（已移除游戏与开发，新增记账）', () => {
+  assert.equal(Registry.MODULES.length, 6);
   assert.deepEqual(Registry.MODULES.map(m => m.id), [
-    'dashboard', 'today', 'fitness', 'diet', 'settings'
+    'dashboard', 'today', 'fitness', 'diet', 'finance', 'settings'
   ]);
 });
 
@@ -38,7 +38,7 @@ test('阶段2：页面按依赖顺序加载全部脚本', () => {
   assert.ok(scripts.includes('js/registry.js'));
   assert.ok(scripts.includes('js/state.js'));
   assert.ok(scripts.includes('js/app.js'));
-  ['dashboard', 'today', 'fitness', 'diet', 'settings'].forEach(id => {
+  ['dashboard', 'today', 'fitness', 'diet', 'finance', 'settings'].forEach(id => {
     assert.ok(scripts.includes(`js/modules/${id}.js`), `${id} 脚本应被加载`);
   });
   assert.ok(!scripts.includes('js/modules/dev.js'), 'dev 脚本不应再加载');

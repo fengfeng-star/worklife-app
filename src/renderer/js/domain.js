@@ -156,6 +156,32 @@
     return `${monthDay(dates[0])} - ${monthDay(dates[dates.length - 1])}`;
   }
 
+  // 记账：按月统计收入、支出与分类占比
+  function monthKey(key) {
+    return String(key || '').slice(0, 7);
+  }
+
+  function financeSummary(state, month) {
+    const records = ((state && state.finance && state.finance.records) || []);
+    const inMonth = records.filter(r => monthKey(r && r.date) === month);
+    const income = inMonth.filter(r => r.type === 'income').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const expense = inMonth.filter(r => r.type === 'expense').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const byCategory = {};
+    inMonth.filter(r => r.type === 'expense').forEach(r => {
+      const c = r.category || '未分类';
+      byCategory[c] = (byCategory[c] || 0) + (Number(r.amount) || 0);
+    });
+    const budget = Number((state && state.finance && state.finance.budget && state.finance.budget[month]) || 0);
+    return {
+      income,
+      expense,
+      balance: income - expense,
+      byCategory,
+      budget,
+      budgetUsed: budget > 0 ? Math.round(expense / budget * 100) : 0
+    };
+  }
+
   // 生成某年某月的日历网格（周一为第一天），便于点击弹出小日历选择日期
   function calendarMonth(year, month) {
     const y = Number(year);
@@ -204,6 +230,7 @@
   return {
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
     caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends,
-    sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, calendarMonth, createdOn
+    sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, calendarMonth, createdOn,
+    monthKey, financeSummary
   };
 });
