@@ -233,6 +233,22 @@
     return { year: y, month: m, cells };
   }
 
+  // 首页“今日状态”：按日期保存的心情选项
+  const MOOD_OPTIONS = [
+    { id: 'happy', label: '开心', emoji: '😊' },
+    { id: 'emo', label: 'emo', emoji: '🥲' },
+    { id: 'think', label: '沉思', emoji: '🤔' },
+    { id: 'calm', label: '平静', emoji: '😌' },
+    { id: 'tired', label: '疲惫', emoji: '😴' },
+    { id: 'excited', label: '兴奋', emoji: '🤩' }
+  ];
+
+  function moodForDay(state, day) {
+    const moods = (state && state.moods) || {};
+    const value = moods[day];
+    return typeof value === 'string' ? value : '';
+  }
+
   function createdOn(item, day) {
     if (day === 'all') return true;
     if (!item || !item.createdAt) return false;
@@ -259,6 +275,7 @@
     dateKey, weekDates, monthDay, resolvePlanDay, tasksForDay, greeting, devDoing, fitnessWeek,
     caloriesToday, pendingGames, summaries, repeatOccurrences, sessionSummary, fitnessTrends,
     sortedNotes, noteTime, parseDateKey, shiftDate, dateLabel, weekLabel, calendarMonth, createdOn,
-    monthKey, financeSummary, daysUntil, countdownList
+    monthKey, financeSummary, daysUntil, countdownList,
+    MOOD_OPTIONS, moodForDay
   };
 });

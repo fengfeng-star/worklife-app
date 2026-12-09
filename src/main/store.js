@@ -38,6 +38,7 @@ function defaultData() {
     games: { list: [], sessions: [] },
     finance: { records: [], budget: {}, categories: [] },
     countdowns: [],
+    moods: {},
     preferences: { theme: 'light' }
   };
 }
@@ -102,6 +103,7 @@ function readData(dataPath) {
       },
       games: { ...base.games, ...(parsed.games || {}) },
       finance: { ...base.finance, ...(parsed.finance || {}) },
+      moods: { ...((parsed && parsed.moods) || {}) },
       preferences: { ...base.preferences, ...(parsed.preferences || {}) }
     };
   } catch (err) {
