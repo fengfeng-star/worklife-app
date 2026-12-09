@@ -132,7 +132,7 @@ test('阶段7-验收13：exe 打包产物存在且完整（含全部模块）', 
     'src/main/index.js', 'src/main/store.js', 'src/main/ipc.js',
     'src/preload/index.js', 'src/renderer/index.html',
     'src/renderer/js/domain.js', 'src/renderer/js/registry.js',
-    ...['dashboard', 'today', 'fitness', 'diet', 'settings']
+    ...['dashboard', 'today', 'fitness', 'diet', 'finance', 'countdown', 'settings']
       .map(id => `src/renderer/js/modules/${id}.js`)
   ];
   required.forEach(f => {
