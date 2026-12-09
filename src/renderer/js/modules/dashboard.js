@@ -27,8 +27,6 @@
     const tasks = D.tasksForDay(state, day);
     const s = D.summaries(state, day);
     const notes = D.sortedNotes(state.quickNotes);
-    const mood = D.moodForDay(state, day);
-    const moodInfo = D.MOOD_OPTIONS.find(o => o.id === mood);
 
     container.innerHTML = `
       ${Nav.html('dashboard', 'day')}
@@ -49,14 +47,6 @@
               <button class="btn small btn-danger" data-note-del>删</button>
             </div>`).join('') : '<p class="empty">还没有备忘，随手写一条吧。</p>'}
           </div>
-        </div>
-        <div class="card mood-card">
-          <h2>${day === today ? '今日状态' : '当天状态'}</h2>
-          <p class="small muted" style="margin:-6px 0 12px">记录这一天的心情，点一下即可切换。</p>
-          <div class="mood-options">
-            ${D.MOOD_OPTIONS.map(o => `<button type="button" class="mood-option ${mood === o.id ? 'active' : ''}" data-mood="${o.id}" title="${o.label}"><span class="mood-emoji">${o.emoji}</span><span>${o.label}</span></button>`).join('')}
-          </div>
-          <div class="small muted mood-current">${moodInfo ? `${moodInfo.emoji} 已记录：${moodInfo.label}` : '还没有记录这一天的心情'}</div>
         </div>
       </div>
       <div class="stat-grid">
@@ -102,18 +92,39 @@
       });
     });
 
-    container.querySelectorAll('[data-mood]').forEach(btn => {
+  }
+
+  // 标题栏里的今日状态：只显示表情 + 下拉箭头，点击展开选择
+  function renderTitle(state) {
+    const day = Nav.getDay('dashboard');
+    const mood = D.moodForDay(state, day);
+    const current = D.MOOD_OPTIONS.find(o => o.id === mood);
+    const wrap = document.createElement('span');
+    wrap.className = 'mood-select';
+    wrap.innerHTML = `
+      <button type="button" class="mood-trigger" title="选择今日状态">
+        <span class="mood-face">${current ? current.emoji : '🙂'}</span><span class="mood-caret">▾</span>
+      </button>
+      <div class="mood-pop" hidden>
+        ${D.MOOD_OPTIONS.map(o => `<button type="button" class="mood-option ${mood === o.id ? 'active' : ''}" data-mood-option="${o.id}"><span class="mood-emoji">${o.emoji}</span><span>${o.label}</span></button>`).join('')}
+      </div>`;
+    const trigger = wrap.querySelector('.mood-trigger');
+    const pop = wrap.querySelector('.mood-pop');
+    trigger.addEventListener('click', () => { pop.hidden = !pop.hidden; });
+    pop.querySelectorAll('[data-mood-option]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const value = btn.dataset.mood;
+        const value = btn.dataset.moodOption;
         await global.Store.commit(d => {
           d.moods = d.moods || {};
           if (d.moods[day] === value) delete d.moods[day];
           else d.moods[day] = value;
         });
+        pop.hidden = true;
       });
     });
+    return wrap;
   }
 
   global.Modules = global.Modules || {};
-  global.Modules.dashboard = { render };
+  global.Modules.dashboard = { render, renderTitle };
 })(window);

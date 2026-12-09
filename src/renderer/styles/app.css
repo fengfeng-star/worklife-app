@@ -37,7 +37,7 @@
 
 /* 内容区 */
 .content { flex: 1; padding: 30px 38px 48px; min-width: 0; overflow: auto; }
-.page-title { font-size: 24px; font-weight: 600; letter-spacing: .2px; margin: 0 0 6px; }
+.page-title { display: flex; align-items: center; font-size: 24px; font-weight: 600; letter-spacing: .2px; margin: 0 0 6px; }
 .page-sub { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
 
 /* 卡片 */
@@ -195,12 +195,27 @@
 .note-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .note-item .btn { flex: 0 0 auto; }
 
-/* 首页今日状态 */
-.mood-card { flex: 0 0 220px; }
-.mood-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+/* 首页标题旁的今日状态下拉 */
+.mood-select { position: relative; display: inline-flex; align-items: center; margin-left: 12px; }
+.mood-trigger {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-2); color: var(--accent-deep);
+}
+.mood-trigger:hover { background: var(--accent-soft); border-color: var(--accent); }
+.mood-face { font-size: 18px; line-height: 1.2; }
+.mood-caret { color: var(--muted); font-size: 11px; }
+.mood-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 45;
+  width: 176px; padding: 8px; display: grid;
+  grid-template-columns: repeat(2, 1fr); gap: 6px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 12px; box-shadow: var(--shadow-hover);
+}
+.mood-pop[hidden] { display: none; }
 .mood-option {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 9px 4px; border: 1px solid var(--border); border-radius: 10px;
+  padding: 7px 3px; border: 1px solid var(--border); border-radius: 9px;
   background: var(--surface-2); color: var(--muted); font-size: 12px;
   transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease;
 }
@@ -213,8 +228,7 @@
   background: linear-gradient(135deg, var(--accent-soft), var(--surface));
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.mood-emoji { font-size: 20px; line-height: 1.2; }
-.mood-current { margin-top: 12px; text-align: center; }
+.mood-emoji { font-size: 19px; line-height: 1.2; }
 .toolbar { display: flex; gap: 9px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
 .field label { font-size: 12px; color: var(--muted); }

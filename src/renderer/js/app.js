@@ -28,9 +28,14 @@
 
   function renderPage() {
     const mod = findModule(current);
-    document.getElementById('page-title').textContent = mod.name;
+    const titleEl = document.getElementById('page-title');
+    titleEl.textContent = mod.name;
     const container = document.getElementById('page');
     const moduleImpl = global.Modules && global.Modules[current];
+    if (moduleImpl && typeof moduleImpl.renderTitle === 'function') {
+      const control = moduleImpl.renderTitle(global.Store.getState());
+      if (control) titleEl.appendChild(control);
+    }
     if (moduleImpl && typeof moduleImpl.render === 'function') {
       moduleImpl.render(container, global.Store.getState());
     } else {
