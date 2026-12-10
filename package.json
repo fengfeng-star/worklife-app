@@ -6,6 +6,7 @@
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win --x64",
+    "postbuild": "node tools/set-exe-icon.js",
     "pack": "electron-builder --dir",
     "test": "node --test tests/*.test.js"
   },
