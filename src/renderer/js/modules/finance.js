@@ -19,10 +19,17 @@
     return global.Utils.escapeHtml(String(s == null ? '' : s));
   }
 
+  // 空数组（默认数据）也视为未配置，回退到内置分类，避免下拉为空
+  function categoriesFor(state, type) {
+    if (type === 'income') return INCOME_CATEGORIES;
+    const custom = state && state.finance && state.finance.categories;
+    return Array.isArray(custom) && custom.length > 0 ? custom : DEFAULT_CATEGORIES;
+  }
+
   function openRecordForm(state, existing, defaultDate) {
     const r = existing || {};
     const type = r.type || 'expense';
-    const cats = type === 'income' ? INCOME_CATEGORIES : (state.finance.categories || DEFAULT_CATEGORIES);
+    const cats = categoriesFor(state, type);
     const mask = document.createElement('div');
     mask.className = 'modal-mask';
     mask.innerHTML = `<div class="modal">
@@ -49,7 +56,7 @@
     const typeSel = mask.querySelector('#f-type');
     const catSel = mask.querySelector('#f-category');
     typeSel.addEventListener('change', () => {
-      const list = typeSel.value === 'income' ? INCOME_CATEGORIES : (state.finance.categories || DEFAULT_CATEGORIES);
+      const list = categoriesFor(state, typeSel.value);
       catSel.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
     });
     mask.querySelector('[data-cancel]').addEventListener('click', () => mask.remove());
@@ -187,5 +194,5 @@
   }
 
   global.Modules = global.Modules || {};
-  global.Modules.finance = { render };
+  global.Modules.finance = { render, categoriesFor };
 })(window);
